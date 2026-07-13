@@ -23,6 +23,11 @@ ALLOWED_HOSTS = ["*"]  # open on purpose so subdomain tenant routing is easy to 
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
+    # sessions, messages and staticfiles are here so the django-silk profiling
+    # UI at /silk/ can render. The app itself does not otherwise need them.
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
     "rest_framework",
     "silk",
     # local apps, one per assessment section
@@ -32,8 +37,11 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "django.contrib.sessions.middleware.SessionMiddleware",
     "silk.middleware.SilkyMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
     # Section 3: bind the current tenant for the whole request, then clear it.
     "tenancy.middleware.TenantMiddleware",
 ]
@@ -45,7 +53,13 @@ TEMPLATES = [
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [],
         "APP_DIRS": True,
-        "OPTIONS": {"context_processors": []},
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ]
+        },
     },
 ]
 
@@ -62,6 +76,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 USE_TZ = True
 TIME_ZONE = "UTC"
+
+STATIC_URL = "static/"
 
 # --- Redis / Celery (Section 2) ------------------------------------------------
 # DB 15 keeps this isolated from any other Redis user on the machine.
