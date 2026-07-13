@@ -1,0 +1,218 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artikate Studio &middot; Backend Assessment</title>
+  <style>
+    :root {
+      --paper: #f6f2e9;
+      --paper-2: #fbf9f3;
+      --ink: #23201b;
+      --muted: #6b645a;
+      --line: #d9d0c0;
+      --accent: #7c2733;
+      --accent-soft: #a8434f;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 72px 28px 96px; }
+
+    /* Masthead */
+    .kicker {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .22em;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 0 0 18px;
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 52px);
+      line-height: 1.08;
+      margin: 0 0 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .lede {
+      font-size: clamp(17px, 2.4vw, 20px);
+      color: var(--muted);
+      margin: 0 0 26px;
+      max-width: 62ch;
+    }
+    .rule { height: 1px; background: var(--line); border: 0; margin: 34px 0; }
+    .rule--accent {
+      height: 3px; background: var(--accent); width: 56px; margin: 0 0 34px;
+    }
+    .stack {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px; color: var(--muted);
+      display: flex; flex-wrap: wrap; gap: 8px 10px;
+    }
+    .stack span {
+      background: var(--paper-2); border: 1px solid var(--line);
+      padding: 3px 10px; border-radius: 999px;
+    }
+
+    /* Section cards */
+    .section {
+      background: var(--paper-2);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 26px 28px;
+      margin: 22px 0;
+    }
+    .section h2 {
+      font-size: 22px; margin: 0 0 4px; font-weight: 600;
+      display: flex; align-items: baseline; gap: 12px;
+    }
+    .num {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px; font-weight: 700; color: var(--accent-soft);
+      letter-spacing: .08em;
+    }
+    .section p { margin: 8px 0 0; color: var(--muted); }
+    .section p.body { color: var(--ink); }
+
+    .links { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+    a.btn {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 14px; text-decoration: none;
+      color: #fff; background: var(--accent);
+      padding: 8px 15px; border-radius: 4px;
+      border: 1px solid var(--accent);
+      transition: background .15s ease, transform .15s ease;
+    }
+    a.btn:hover { background: var(--accent-soft); transform: translateY(-1px); }
+    a.btn--ghost { color: var(--accent); background: transparent; }
+    a.btn--ghost:hover { background: rgba(124,39,51,.07); }
+
+    code, .file {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      background: #efe9dc; border: 1px solid var(--line);
+      padding: 1px 6px; border-radius: 4px; color: #4a3f33;
+    }
+    .hint {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 13.5px; color: var(--muted); margin-top: 16px;
+    }
+    footer {
+      margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line);
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px; color: var(--muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 48px 20px 72px; }
+      .section { padding: 22px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="kicker">Artikate Studio &middot; Backend Developer Assessment</p>
+    <h1>Systems thinking, shown four ways.</h1>
+    <p class="lede">
+      A small Django project built around one idea from the brief: the reasoning
+      matters as much as the code. Each section below has working code and a short
+      write-up explaining the why. Start anywhere.
+    </p>
+    <div class="rule--accent"></div>
+    <div class="stack">
+      <span>Django 5</span><span>DRF</span><span>Celery</span><span>Redis</span>
+      <span>django-silk</span><span>SQLite</span><span>contextvars</span>
+    </div>
+
+    <hr class="rule">
+
+    <!-- Section 1 -->
+    <section class="section">
+      <h2><span class="num">01</span> Diagnose a broken endpoint</h2>
+      <p class="body">
+        An orders summary endpoint that quietly regressed from 80ms to a 30 second
+        timeout. Root cause was an N+1 query introduced through the serializer.
+        The two views below return identical data; the broken one runs about 751
+        queries, the fix runs one.
+      </p>
+      {% if customer_id %}
+      <div class="links">
+        <a class="btn" href="/api/orders/summary/?customer_id={{ customer_id }}">Broken endpoint</a>
+        <a class="btn" href="/api/orders/summary-fixed/?customer_id={{ customer_id }}">Fixed endpoint</a>
+        <a class="btn btn--ghost" href="/silk/">Open profiler (/silk/)</a>
+      </div>
+      <p class="hint">
+        Seeded customer #{{ customer_id }} has {{ order_count }} orders. Open both
+        endpoints, then compare their query counts in the profiler. Full story in
+        <span class="file">orders/INVESTIGATION.md</span>.
+      </p>
+      {% else %}
+      <p class="hint">
+        Run <code>python manage.py seed_orders --orders 250</code> to create a
+        customer with many orders, then refresh this page for live links.
+        Full story in <span class="file">orders/INVESTIGATION.md</span>.
+      </p>
+      {% endif %}
+    </section>
+
+    <!-- Section 2 -->
+    <section class="section">
+      <h2><span class="num">02</span> Rate-limited email queue</h2>
+      <p class="body">
+        Celery and Redis draining a burst of emails at a hard 200 per minute. A
+        custom sliding-window rate limiter built on an atomic Redis Lua script,
+        exponential backoff, a dead-letter list, and crash-safe acknowledgement so
+        no email is ever lost.
+      </p>
+      <p>
+        This part runs on a worker rather than a URL. Design trade-offs are written
+        up in <span class="file">DESIGN.md</span>; the guarantees are proven in
+        <span class="file">emailq/tests.py</span> (no job loss, limit never
+        exceeded under 500 jobs).
+      </p>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="section">
+      <h2><span class="num">03</span> Multi-tenant data isolation</h2>
+      <p class="body">
+        Automatic tenant scoping at the ORM layer, so one client can never read
+        another's data even if a developer forgets a filter. Built on a custom
+        Manager and <code>contextvars</code>, which is what keeps it correct under
+        async views where thread-local storage leaks.
+      </p>
+      <p>
+        The isolation is enforced and tested in <span class="file">tenancy/</span>;
+        the async reasoning is in <span class="file">ANSWERS.md</span>.
+      </p>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="section">
+      <h2><span class="num">04</span> Written architecture review</h2>
+      <p class="body">
+        Two of the three prompts answered in depth: why a Django admin page crawls
+        at half a million rows, and five real file-upload attack vectors with their
+        application-layer mitigations.
+      </p>
+      <p>Read them in <span class="file">ANSWERS.md</span>.</p>
+    </section>
+
+    <footer>
+      <span>Built for the Artikate Studio backend assessment.</span>
+      <span>Django 5 &middot; Celery &middot; Redis</span>
+    </footer>
+  </main>
+</body>
+</html>
